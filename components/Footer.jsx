@@ -28,6 +28,7 @@ export default function Footer() {
             <li><Link href="/categories" className="hover:text-white">Categories</Link></li>
             <li><Link href="/blog" className="hover:text-white">Travel guide</Link></li>
             <li><Link href="/itineraries" className="hover:text-white">Itineraries</Link></li>
+            <li><Link href="/trip-planner" className="hover:text-white">Free trip planner</Link></li>
           </ul>
         </div>
         <div>

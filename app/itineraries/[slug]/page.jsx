@@ -54,8 +54,8 @@ export default async function ItineraryPage({ params }) {
           <a href="/saranda-travel-guide.pdf" download className="btn-primary">
             Download the free guide
           </a>
-          <Link href="/listings" className="btn-secondary">
-            Browse places
+          <Link href="/trip-planner" className="btn-secondary">
+            Free trip planner
           </Link>
         </div>
       </div>

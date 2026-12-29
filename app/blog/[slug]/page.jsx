@@ -77,6 +77,13 @@ export default async function PostPage({ params }) {
         className="prose-custom mt-8 space-y-4 leading-relaxed text-slate-700 [&_a]:text-sea-700 [&_a]:underline [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-slate-900 [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-slate-900 [&_li]:ml-5 [&_ul]:list-disc [&_ol]:list-decimal [&_ol]:space-y-2 [&_ul]:space-y-2 [&_table]:my-6 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-sm [&_th]:border-b-2 [&_th]:border-sea-200 [&_th]:p-3 [&_th]:text-left [&_td]:border-b [&_td]:border-slate-200 [&_td]:p-3 [&_td]:align-top"
         dangerouslySetInnerHTML={{ __html: html }}
       />
+      <div className="mt-12 rounded-3xl bg-sea-50 p-8 text-center">
+        <h2 className="font-display text-xl font-semibold text-slate-900">Plan it all in one place</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
+          Download our free trip planner and budget spreadsheet, with ready-made itineraries.
+        </p>
+        <Link href="/trip-planner" className="btn-primary mt-5">Get the free planner</Link>
+      </div>
       <aside className="mt-14 border-t border-slate-200 pt-8">
         <h2 className="font-display text-2xl font-semibold text-slate-900">More Saranda guides</h2>
         <ul className="mt-4 space-y-3">

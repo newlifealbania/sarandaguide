@@ -119,6 +119,9 @@ export default async function HomePage() {
           >
             Download free guide
           </a>
+          <Link href="/trip-planner" className="font-semibold text-white underline">
+            Get the trip planner
+          </Link>
         </div>
       </section>
 
