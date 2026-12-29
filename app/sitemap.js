@@ -1,19 +1,23 @@
 import { createClient } from '../lib/supabase/server';
+import { SITE_URL as base } from '../lib/site';
+import { mergeGuides } from '../lib/guides';
 
 export default async function sitemap() {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://sarandaguide.com';
   const supabase = await createClient();
 
   const [{ data: listings }, { data: categories }, { data: posts }] = await Promise.all([
-    supabase.from('listings').select('slug, updated_at').eq('status', 'published'),
-    supabase.from('categories').select('slug'),
+    supabase.from('listings').select('slug, updated_at, category_id').eq('status', 'published'),
+    supabase.from('categories').select('id, slug'),
     supabase.from('posts').select('slug, created_at').eq('published', true)
   ]);
+
+  // Empty categories stay out until they have a listing
+  const filled = new Set((listings || []).map((l) => l.category_id));
 
   const staticPages = [
     '', '/listings', '/categories', '/blog', '/pricing', '/map',
     '/itineraries', '/itineraries/3-days-in-saranda', '/itineraries/7-days-in-saranda',
-    '/privacy', '/disclaimer'
+    '/contact', '/privacy', '/disclaimer'
   ].map((path) => ({ url: `${base}${path}`, changeFrequency: 'weekly', priority: path === '' ? 1 : 0.7 }));
 
   return [
@@ -24,16 +28,16 @@ export default async function sitemap() {
       changeFrequency: 'weekly',
       priority: 0.8
     })),
-    ...(categories || []).map((c) => ({
+    ...(categories || []).filter((c) => filled.has(c.id)).map((c) => ({
       url: `${base}/category/${c.slug}`,
       changeFrequency: 'weekly',
       priority: 0.8
     })),
-    ...(posts || []).map((p) => ({
+    ...mergeGuides(posts).map((p) => ({
       url: `${base}/blog/${p.slug}`,
-      lastModified: p.created_at,
+      lastModified: p.updated_at || p.created_at,
       changeFrequency: 'monthly',
-      priority: 0.6
+      priority: 0.8
     }))
   ];
 }

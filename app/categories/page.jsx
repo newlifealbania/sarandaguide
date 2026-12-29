@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { createClient } from '../../lib/supabase/server';
 
-export const metadata = { title: 'Categories' };
+export const metadata = { title: 'Places in Saranda by Category',
+  description: 'Browse restaurants, hotels, beaches, bars, cafés, shops and things to do in Saranda, Albania.' };
 export const revalidate = 300;
 
 export default async function CategoriesPage() {
@@ -10,7 +11,7 @@ export default async function CategoriesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-display text-4xl font-semibold text-slate-900">Categories</h1>
+      <h1 className="font-display text-4xl font-semibold text-slate-900">Explore Saranda by category</h1>
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {(categories || []).map((cat) => (
           <Link key={cat.id} href={`/category/${cat.slug}`} className="card group block overflow-hidden">
@@ -19,6 +20,7 @@ export default async function CategoriesPage() {
               <img
                 src={cat.image_url}
                 alt={cat.name}
+                loading="lazy"
                 className="h-40 w-full object-cover transition duration-300 group-hover:scale-105"
               />
             )}

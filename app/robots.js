@@ -1,5 +1,6 @@
+import { SITE_URL } from '../lib/site';
+
 export default function robots() {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://sarandaguide.com';
   return {
     rules: [
       {
@@ -8,6 +9,6 @@ export default function robots() {
         disallow: ['/dashboard', '/admin', '/api/']
       }
     ],
-    sitemap: `${base}/sitemap.xml`
+    sitemap: `${SITE_URL}/sitemap.xml`
   };
 }

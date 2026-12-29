@@ -2,14 +2,14 @@ import Link from 'next/link';
 import { itineraries } from '../../lib/itineraries';
 
 export const metadata = {
-  title: 'Saranda Itineraries',
+  title: 'Saranda Itineraries: 3 Days & 7 Days',
   description: 'Ready-made 3-day and 7-day itineraries for Saranda and the Albanian Riviera.'
 };
 
 export default function ItinerariesPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-display text-4xl font-semibold text-slate-900">Itineraries</h1>
+      <h1 className="font-display text-4xl font-semibold text-slate-900">Saranda itineraries</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
         Ready-made plans, built by locals. Follow them as-is or steal the best bits.
       </p>

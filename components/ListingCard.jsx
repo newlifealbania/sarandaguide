@@ -10,6 +10,7 @@ export default function ListingCard({ listing }) {
           <img
             src={image}
             alt={listing.name}
+            loading="lazy"
             className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           />
         ) : (

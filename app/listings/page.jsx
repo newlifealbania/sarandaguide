@@ -2,7 +2,8 @@ import { createClient } from '../../lib/supabase/server';
 import ListingCard from '../../components/ListingCard';
 import Link from 'next/link';
 
-export const metadata = { title: 'All Listings' };
+export const metadata = { title: 'Places in Saranda: Restaurants, Hotels & More',
+  description: 'Search restaurants, hotels, bars, tours and services in Saranda and Ksamil, Albania.' };
 export const dynamic = 'force-dynamic';
 
 export default async function ListingsPage({ searchParams }) {
@@ -31,7 +32,7 @@ export default async function ListingsPage({ searchParams }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="font-display text-4xl font-semibold text-slate-900">
-        {q ? `Results for “${q}”` : 'Explore Saranda'}
+        {q ? `Results for “${q}”` : 'Places to go in Saranda'}
       </h1>
 
       {/* Category filter pills */}

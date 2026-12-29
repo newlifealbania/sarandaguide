@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '../lib/supabase/server';
 import ListingCard from '../components/ListingCard';
 import SearchBar from '../components/SearchBar';
+import { mergeGuides } from '../lib/guides';
 
 export const revalidate = 300;
 
@@ -25,6 +26,8 @@ export default async function HomePage() {
       .limit(3)
   ]);
 
+  const articles = mergeGuides(posts).slice(0, 6);
+
   return (
     <>
       {/* 1. Hero, search front and center */}
@@ -38,11 +41,11 @@ export default async function HomePage() {
             Mirë se vini në Sarandë! 🇦🇱
           </p>
           <h1 className="font-display text-4xl font-semibold md:text-6xl">
-            Discover the best of Saranda
+            Your local guide to Saranda, Albania
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-sea-100">
-            Restaurants, beaches, hotels and things to do on the Albanian Riviera,
-            curated by locals.
+            Beaches, things to do, places to eat and where to stay in Saranda, Ksamil and the
+            Albanian Riviera.
           </p>
           <div className="mx-auto mt-8 max-w-xl">
             <SearchBar />
@@ -65,6 +68,7 @@ export default async function HomePage() {
                 <img
                   src={cat.image_url}
                   alt={cat.name}
+                  loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
               ) : (
@@ -78,6 +82,7 @@ export default async function HomePage() {
       </section>
 
       {/* 3. Latest listings, fresh content, featured first */}
+      {listings?.length > 0 && (
       <section className="bg-sea-50/60">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <div className="flex items-end justify-between">
@@ -93,6 +98,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      )}
 
       {/* 4. Free travel guide, capture interest while it's hot */}
       <section className="mx-auto max-w-6xl px-4 pt-16">
@@ -116,20 +123,20 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Blog, depth for planners, great for SEO */}
-      {posts?.length > 0 && (
+      {articles.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-16">
           <div className="flex items-end justify-between">
-            <h2 className="font-display text-3xl font-semibold text-slate-900">Travel guide</h2>
+            <h2 className="font-display text-3xl font-semibold text-slate-900">Plan your trip to Saranda</h2>
             <Link href="/blog" className="text-sm font-semibold text-sea-700 hover:underline">
               All articles →
             </Link>
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {posts.map((post) => (
+            {articles.map((post) => (
               <Link key={post.slug} href={`/blog/${post.slug}`} className="card group block">
                 {post.cover_image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={post.cover_image} alt="" className="h-44 w-full object-cover" />
+                  <img src={post.cover_image} alt={post.cover_alt || ''} loading="lazy" className="h-44 w-full object-cover" />
                 )}
                 <div className="p-4">
                   <h3 className="font-semibold text-slate-900 group-hover:text-sea-700">

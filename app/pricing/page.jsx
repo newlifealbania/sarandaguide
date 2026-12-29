@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
-export const metadata = { title: 'List Your Business' };
+export const metadata = { title: 'List Your Business in Saranda',
+  description: 'Add your restaurant, hotel, tour or shop to the Saranda Guide directory. Plans from €9.99 a month, cancel anytime.' };
 
 const plans = [
   {

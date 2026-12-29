@@ -2,15 +2,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '../../../lib/supabase/server';
 import Reviews from '../../../components/Reviews';
+import { SITE_URL, jsonLdString } from '../../../lib/site';
 
 export const revalidate = 300;
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from('listings').select('name, description').eq('slug', slug).single();
+  const { data } = await supabase.from('listings').select('name, description, categories(name)').eq('slug', slug).single();
   return data
-    ? { title: data.name, description: data.description?.slice(0, 155) }
+    ? { title: `${data.name}, Saranda${data.categories ? ` (${data.categories.name})` : ''}`, description: data.description?.slice(0, 155) }
     : { title: 'Listing' };
 }
 
@@ -49,7 +50,7 @@ export default async function ListingPage({ params }) {
     '@type': 'LocalBusiness',
     name: listing.name,
     description: listing.description?.slice(0, 300),
-    url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://sarandaguide.com'}/listing/${listing.slug}`,
+    url: `${SITE_URL}/listing/${listing.slug}`,
     ...(listing.address && { address: { '@type': 'PostalAddress', streetAddress: listing.address, addressLocality: 'Sarandë', addressCountry: 'AL' } }),
     ...(listing.phone && { telephone: listing.phone }),
     ...(images[0] && { image: images[0] }),
@@ -63,7 +64,7 @@ export default async function ListingPage({ params }) {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
       />
       {/* Breadcrumb */}
       <nav className="text-sm text-slate-500">
