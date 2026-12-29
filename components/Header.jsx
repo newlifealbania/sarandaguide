@@ -1,5 +1,16 @@
 import Link from 'next/link';
 import { createClient } from '../lib/supabase/server';
+import MobileMenu from './MobileMenu';
+
+const phoneLinks = [
+  ['/blog', 'Travel guide'],
+  ['/trip-planner', 'Free trip planner'],
+  ['/moving-to-saranda', 'Moving to Saranda'],
+  ['/itineraries', 'Itineraries'],
+  ['/listings', 'Explore places'],
+  ['/map', 'Map'],
+  ['/categories', 'Categories']
+];
 
 export default async function Header() {
   const supabase = await createClient();
@@ -16,14 +27,14 @@ export default async function Header() {
             Saranda<span className="text-sand-500">Guide</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+        <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
           <Link href="/listings" className="hover:text-sea-700">Explore</Link>
           <Link href="/map" className="hover:text-sea-700">Map</Link>
           <Link href="/categories" className="hover:text-sea-700">Categories</Link>
           <Link href="/blog" className="hover:text-sea-700">Travel Guide</Link>
           <Link href="/pricing" className="hover:text-sea-700">For Businesses</Link>
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="hidden items-center gap-3 lg:flex">
           {user ? (
             <Link href="/dashboard" className="btn-primary !px-4 !py-2">Dashboard</Link>
           ) : (
@@ -37,6 +48,7 @@ export default async function Header() {
             </>
           )}
         </div>
+        <MobileMenu links={phoneLinks} signedIn={Boolean(user)} />
       </div>
     </header>
   );

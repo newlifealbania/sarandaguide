@@ -18,9 +18,9 @@ export default function SearchBar() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search restaurants, hotels, beaches…"
-        className="flex-1 bg-transparent px-5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+        className="min-w-0 flex-1 bg-transparent px-5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
       />
-      <button type="submit" className="btn-primary !px-6 !py-2.5">
+      <button type="submit" className="btn-primary shrink-0 !px-6 !py-2.5">
         Search
       </button>
     </form>
