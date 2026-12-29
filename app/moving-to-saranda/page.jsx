@@ -29,7 +29,7 @@ export default async function MovingGuidePage({ searchParams }) {
           we'll sort it out. Please don't pay twice.
         </p>
       )}
-      <div className="grid items-start gap-10 md:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-8 md:grid-cols-[1fr_320px] md:gap-x-10">
         <div>
           <h1 className="font-display text-4xl font-semibold text-slate-900">
             Moving to Saranda: the complete guide
@@ -38,7 +38,20 @@ export default async function MovingGuidePage({ searchParams }) {
             Go from “could I live there?” to a signed lease and the right paperwork, with one clear
             guide written for Saranda.
           </p>
-          <div className="mt-8 grid grid-cols-3 gap-3">
+        </div>
+        <aside className="card p-6 md:sticky md:top-24 md:col-start-2 md:row-span-2 md:row-start-1">
+          <p className="text-4xl font-bold text-slate-900">{GUIDE.label}</p>
+          <p className="mt-1 text-sm text-slate-500">One payment. PDF, 25 pages.</p>
+          <div className="mt-5">
+            <BuyGuideButton label="Buy the guide" />
+          </div>
+          <p className="mt-4 text-sm text-slate-500">
+            Pay with PayPal. You can download the PDF as soon as your payment goes through, and the
+            link is also on your PayPal receipt.
+          </p>
+        </aside>
+        <div>
+          <div className="grid grid-cols-3 gap-3">
             {[
               ['01', 'Cover of the Moving to Saranda guide'],
               ['11', 'The page of monthly living costs'],
@@ -67,17 +80,6 @@ export default async function MovingGuidePage({ searchParams }) {
             <Link href="/trip-planner" className="text-sea-700 underline">trip planner</Link> is free.
           </p>
         </div>
-        <aside className="card p-6 md:sticky md:top-24">
-          <p className="text-4xl font-bold text-slate-900">{GUIDE.label}</p>
-          <p className="mt-1 text-sm text-slate-500">One payment. PDF, 25 pages.</p>
-          <div className="mt-5">
-            <BuyGuideButton label="Buy the guide" />
-          </div>
-          <p className="mt-4 text-sm text-slate-500">
-            Pay with PayPal. You can download the PDF as soon as your payment goes through, and the
-            link is also on your PayPal receipt.
-          </p>
-        </aside>
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ const plans = [
     price: '€9.99',
     tagline: 'Get your business in front of travelers.',
     features: [
-      'Your own listing page with photos',
+      'Your own listing page with up to 10 photos',
       'Contact details, website link & map',
       'Appear in search and category pages',
       'Edit your listing anytime',
@@ -27,8 +27,7 @@ const plans = [
       'Everything in Standard',
       '“Featured” badge on your listing',
       'Priority placement at the top of results',
-      'Showcased on the homepage',
-      'Up to 10 photos'
+      'Showcased on the homepage'
     ]
   }
 ];
@@ -37,11 +36,11 @@ export default function PricingPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-16">
       <h1 className="text-center font-display text-4xl font-semibold text-slate-900">
-        Get discovered by thousands of travelers
+        Put your business on Saranda's new local guide
       </h1>
       <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-        Add your business to Saranda's local guide, or claim a listing that's already here.
-        Cancel anytime.
+        Be one of the first to join. Travelers use our free guides to plan their trip. Cancel
+        anytime.
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
@@ -52,7 +51,7 @@ export default function PricingPage() {
           >
             {p.highlight && (
               <span className="rounded-full bg-sand-100 px-3 py-1 text-xs font-semibold text-sand-500">
-                Most popular
+                Most visible
               </span>
             )}
             <h2 className="mt-3 font-display text-2xl font-semibold text-slate-900">{p.name}</h2>

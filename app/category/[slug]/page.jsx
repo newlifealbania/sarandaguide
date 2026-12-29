@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '../../../lib/supabase/server';
 import ListingCard from '../../../components/ListingCard';
+import SuggestPlace from '../../../components/SuggestPlace';
 
 import { guideBySlug } from '../../../lib/guides';
 
@@ -65,7 +66,9 @@ export default async function CategoryPage({ params }) {
           ))}
         </div>
       ) : (
-        <p className="mt-16 text-center text-slate-500">No listings in this category yet.</p>
+        <p className="mt-8 text-slate-600">
+          We haven't added places here yet. Our guides below can help in the meantime.
+        </p>
       )}
       {related.length > 0 && (
         <section className="mt-16 rounded-3xl bg-sea-50 p-8">
@@ -82,6 +85,7 @@ export default async function CategoryPage({ params }) {
           </ul>
         </section>
       )}
+      {!listings?.length && <SuggestPlace />}
     </div>
   );
 }

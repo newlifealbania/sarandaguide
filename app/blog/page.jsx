@@ -26,7 +26,7 @@ export default async function BlogPage() {
           <Link key={post.slug} href={`/blog/${post.slug}`} className="card group block">
             {post.cover_image && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={post.cover_image} alt={post.cover_alt || ''} loading="lazy" className="h-44 w-full object-cover" />
+              <img src={post.cover_image.replace(/^\/images\/([a-z-]+\.jpg)$/, '/images/cards/$1')} alt={post.cover_alt || ''} loading="lazy" className="h-44 w-full object-cover" />
             )}
             <div className="p-4">
               <p className="text-xs text-slate-400">

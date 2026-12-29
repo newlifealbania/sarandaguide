@@ -1,6 +1,10 @@
 import { createClient } from '../../lib/supabase/server';
 import ListingCard from '../../components/ListingCard';
 import Link from 'next/link';
+import GuideCards from '../../components/GuideCards';
+import SuggestPlace from '../../components/SuggestPlace';
+import { mergeGuides } from '../../lib/guides';
+import { searchGuides } from '../../lib/search';
 
 export const metadata = { title: 'Places in Saranda: Restaurants, Hotels & More',
   description: 'Search restaurants, hotels, bars, tours and services in Saranda and Ksamil, Albania.' };
@@ -21,13 +25,24 @@ export default async function ListingsPage({ searchParams }) {
     .order('featured', { ascending: false })
     .order('created_at', { ascending: false });
 
-  if (q) query = query.or(`name.ilike.%${q}%,description.ilike.%${q}%,address.ilike.%${q}%`);
+  // Commas and brackets would break the database filter
+  const term = q.replace(/[,()%\\]/g, ' ').trim();
+  if (term) query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%,address.ilike.%${term}%`);
   if (categorySlug) {
     const cat = categories?.find((c) => c.slug === categorySlug);
     if (cat) query = query.eq('category_id', cat.id);
   }
 
-  const { data: listings } = await query;
+  const [{ data: listings }, { data: posts }] = await Promise.all([
+    query,
+    supabase
+      .from('posts')
+      .select('title, slug, excerpt, content, cover_image')
+      .eq('published', true)
+      .order('created_at', { ascending: false })
+  ]);
+  const articles = mergeGuides(posts);
+  const matches = q ? searchGuides(q, articles) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -67,10 +82,32 @@ export default async function ListingsPage({ searchParams }) {
           ))}
         </div>
       ) : (
-        <p className="mt-16 text-center text-slate-500">
-          No places found. Try a different search or category.
-        </p>
+        !matches.length && (
+          <p className="mt-10 text-slate-600">
+            {q
+              ? `We don't have anything for “${q}” yet. These guides may help.`
+              : "We haven't added places here yet. Start with our guides."}
+          </p>
+        )
       )}
+
+      {matches.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display text-2xl font-semibold text-slate-900">Guides</h2>
+          <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+            {matches.map((m) => (
+              <li key={m.href} className="py-4">
+                <Link href={m.href} className="text-lg font-semibold text-sea-700 hover:underline">
+                  {m.title}
+                </Link>
+                <p className="mt-1 text-slate-600">{m.excerpt}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {!listings?.length && !matches.length && <GuideCards guides={articles.slice(0, 3)} />}
+      {!listings?.length && <SuggestPlace />}
     </div>
   );
 }
