@@ -1,10 +1,10 @@
 # SarandaGuide.com Setup Guide
 
-Your new site is a modern directory built with Next.js (the website), Supabase (accounts + database + photo storage) and Lemon Squeezy (subscription payments, it also handles VAT/tax for you). Everything below is one-time setup. After that, you run the whole site from the built-in admin panel, no code needed.
+Your new site is a modern directory built with Next.js (the website), Supabase (accounts + database + photo storage) and PayPal (payments). Everything below is one-time setup. After that, you run the whole site from the built-in admin panel, no code needed.
 
 ## What the site does
 
-Travelers browse listings by category, search, read your travel guide articles, and leave reviews. Business owners sign up, add a new listing (or claim an existing one), pay a monthly subscription (Standard €9.99 / Featured €19.99, change these to whatever you like in Lemon Squeezy), and manage their own page. You approve new listings and claims from the admin panel, and write blog articles there too. If a business stops paying, their listing is automatically unpublished.
+Travelers browse listings by category, search, read your travel guide articles, and leave reviews. Business owners sign up, add a new listing (or claim an existing one), pay a monthly subscription (Standard €9.99 / Featured €19.99, prices are in `lib/products.js`), and manage their own page. You approve new listings and claims from the admin panel, and write blog articles there too. If a business stops paying, their listing is automatically unpublished.
 
 ## Step 1: Supabase ✅ (done)
 
@@ -13,12 +13,14 @@ Travelers browse listings by category, search, read your travel guide articles, 
 3. Storage → New bucket `listing-images` (Public ON) → add an INSERT policy for authenticated users with definition `bucket_id = 'listing-images'`.
 4. Project Settings → API → copy Project URL, `anon` key, `service_role` key.
 
-## Step 2: Lemon Squeezy
+## Step 2: PayPal
 
-1. Log in at https://app.lemonsqueezy.com. Make sure your store is set up and activated (Settings → Stores). Note your **Store ID** (the number shown next to your store).
-2. **Products → New product**: name "Standard Listing", price €9.99, billing: Subscription, monthly → Publish. Open the product and copy the **Variant ID** (in the variant's settings/URL).
-3. Create a second product "Featured Listing", €19.99/month subscription → copy its Variant ID.
-4. **Settings → API → Create API key** → copy it.
+1. Supabase → SQL Editor → run `supabase/paypal.sql`.
+2. Supabase → Storage → `paid-downloads` → upload `Moving-to-Saranda-Guide.pdf`. Never put this file on GitHub: the repository is public.
+3. developer.paypal.com → Apps & Credentials → switch to **Live** → create an app → copy its Client ID and Secret into Vercel (Step 3), then redeploy.
+4. On the site: Admin panel → **Payments** → press **Set up PayPal**. It creates the plans and the webhook.
+
+PayPal is only a payment processor. You are the seller, so VAT and tax on sales are yours to handle.
 
 ## Step 3: Deploy to Vercel (free tier is fine)
 
@@ -26,18 +28,10 @@ Travelers browse listings by category, search, read your travel guide articles, 
 2. Go to https://vercel.com → sign up with GitHub → "Add New Project" → import the `sarandaguide` repo.
 3. Before deploying, add the **Environment Variables** (from `.env.example`):
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, from Step 1
-   - `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`, `LEMONSQUEEZY_VARIANT_STANDARD`, `LEMONSQUEEZY_VARIANT_FEATURED`, from Step 2
-   - `LEMONSQUEEZY_WEBHOOK_SECRET`, leave blank for now, filled in Step 4
-   - `NEXT_PUBLIC_SITE_URL`, `https://sarandaguide.com`
+   - `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, from Step 2
+   - `PAYPAL_ENV`, `sandbox` for tests or `live` for real payments
+   - `NEXT_PUBLIC_SITE_URL`, `https://www.sarandaguide.com`
 4. Deploy. You'll get a temporary URL like `sarandaguide.vercel.app` to test with.
-
-## Step 4: Lemon Squeezy webhook (connects payments to the site)
-
-1. In Lemon Squeezy: **Settings → Webhooks → Add endpoint (+)**.
-2. Callback URL: `https://sarandaguide.com/api/ls-webhook`
-3. Signing secret: type a long random string (save it).
-4. Select events: `subscription_created`, `subscription_updated`, `subscription_cancelled`, `subscription_resumed`, `subscription_expired`.
-5. Save → paste the same signing secret into Vercel as `LEMONSQUEEZY_WEBHOOK_SECRET` → redeploy.
 
 ## Step 5: Point your domain (in Hostinger)
 
@@ -53,10 +47,10 @@ Travelers browse listings by category, search, read your travel guide articles, 
 
 ## Running the site day-to-day
 
-Everything happens in the admin panel at `/admin`. Business owners handle their own pages. Money arrives in your Lemon Squeezy account and pays out to your bank (Lemon Squeezy handles VAT/tax paperwork as merchant of record).
+Everything happens in the admin panel at `/admin`. Business owners handle their own pages. Money arrives in your PayPal account.
 
-To change prices: edit the products in Lemon Squeezy. To change wording/design: ask Claude, the code is yours.
+To change prices: change `lib/products.js`, then ask Claude to make new PayPal plans (PayPal plans keep their old price). To change wording/design: ask Claude, the code is yours.
 
 ## Testing payments before going live
 
-Lemon Squeezy has **Test mode** (toggle in the bottom-left of their dashboard). Create the two products in test mode too, use a test-mode API key + webhook, and pay with card `4242 4242 4242 4242` (any future date, any CVC). When the flow works, switch to live mode values in Vercel.
+Use a **Sandbox** app from developer.paypal.com with `PAYPAL_ENV` set to `sandbox`, press **Set up PayPal**, and pay with a sandbox buyer account. Then switch to the Live keys, set `PAYPAL_ENV` to `live`, redeploy and press the button again.

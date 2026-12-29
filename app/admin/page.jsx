@@ -26,7 +26,7 @@ export default async function AdminPage() {
   ] = await Promise.all([
       supabase
         .from('listings')
-        .select('*, categories(name), profiles(email, full_name)')
+        .select('*, categories(name), profiles(email, full_name), subscriptions(plan, status)')
         .eq('status', 'pending')
         .order('created_at'),
       supabase
@@ -47,7 +47,10 @@ export default async function AdminPage() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-3xl font-semibold text-slate-900">Admin panel</h1>
-        <Link href="/dashboard" className="text-sm text-sea-700 hover:underline">← Dashboard</Link>
+        <div className="flex gap-5 text-sm">
+          <Link href="/admin/payments" className="text-sea-700 hover:underline">Payments</Link>
+          <Link href="/dashboard" className="text-sea-700 hover:underline">← Dashboard</Link>
+        </div>
       </div>
       <AdminPanel
         pendingListings={pendingListings || []}

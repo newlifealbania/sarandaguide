@@ -47,10 +47,10 @@ export default function PlanPicker({ listingId, preselect }) {
       ))}
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button onClick={checkout} disabled={loading} className="btn-primary w-full">
-        {loading ? 'Redirecting to payment…' : 'Continue to payment'}
+        {loading ? 'Opening PayPal…' : 'Continue to payment'}
       </button>
       <p className="text-center text-xs text-slate-400">
-        Secure payment via Lemon Squeezy. Cancel anytime.
+        You pay on PayPal. Cancel anytime from your dashboard.
       </p>
     </div>
   );

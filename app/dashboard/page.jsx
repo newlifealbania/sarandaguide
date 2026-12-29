@@ -2,11 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '../../lib/supabase/server';
 import SignOutButton from '../../components/SignOutButton';
+import CancelPlanButton from '../../components/CancelPlanButton';
 
 export const metadata = { title: 'Dashboard' };
 export const dynamic = 'force-dynamic';
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }) {
+  const plan = (await searchParams)?.plan;
   const supabase = await createClient();
   const {
     data: { user }
@@ -43,12 +45,27 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      {plan === 'active' && (
+        <p role="status" className="mt-6 rounded-2xl bg-green-50 p-4 text-green-900">
+          Your plan is active. Faleminderit! New listings go live once we've approved them.
+        </p>
+      )}
+      {plan === 'processing' && (
+        <p role="status" className="mt-6 rounded-2xl bg-amber-50 p-4 text-slate-800">
+          PayPal is still confirming your plan. Refresh this page in a few minutes. You don't need
+          to pay again.
+        </p>
+      )}
+
       {/* Listings */}
       <h2 className="mt-12 font-display text-xl font-semibold text-slate-900">Your listings</h2>
       {listings?.length ? (
         <div className="mt-4 space-y-4">
           {listings.map((l) => {
             const sub = subFor(l.id);
+            const until =
+              sub?.current_period_end &&
+              new Date(sub.current_period_end).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
             return (
               <div key={l.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
                 <div>
@@ -56,20 +73,25 @@ export default async function DashboardPage() {
                   <p className="mt-1 text-xs text-slate-500">
                     {l.categories?.name || 'No category'} ·{' '}
                     <span className={l.status === 'published' ? 'text-green-600' : 'text-amber-600'}>
-                      {l.status === 'published' ? 'Live' : 'Pending approval'}
+                      {l.status === 'published' ? 'Live' : l.status === 'archived' ? 'Not shown' : 'Pending approval'}
                     </span>
-                    {sub ? ` · ${sub.plan} plan` : ' · no active subscription'}
+                    {sub
+                      ? ` · ${sub.plan} plan${sub.status === 'cancelled' && until ? `, ends ${until}` : ''}`
+                      : ' · no active plan'}
                   </p>
                 </div>
                 <div className="flex gap-2">
                   {!sub && (
                     <Link href={`/dashboard/subscribe/${l.id}`} className="btn-primary !px-4 !py-2">
-                      Activate subscription
+                      Choose a plan
                     </Link>
                   )}
                   <Link href={`/dashboard/edit/${l.id}`} className="btn-secondary !px-4 !py-2">
                     Edit
                   </Link>
+                  {sub?.status === 'active' && sub.paypal_subscription_id && (
+                    <CancelPlanButton id={sub.id} until={until} />
+                  )}
                   {l.status === 'published' && (
                     <Link href={`/listing/${l.slug}`} className="btn-secondary !px-4 !py-2">
                       View

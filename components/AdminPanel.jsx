@@ -49,7 +49,10 @@ export default function AdminPanel({ pendingListings, pendingClaims, posts, allL
                     <div>
                       <p className="font-semibold text-slate-900">{l.name}</p>
                       <p className="mt-0.5 text-xs text-slate-500">
-                        {l.categories?.name} · by {l.profiles?.full_name || l.profiles?.email}
+                        {l.categories?.name} · by {l.profiles?.full_name || l.profiles?.email} ·{' '}
+                        {l.subscriptions?.some((s) => ['active', 'cancelled'].includes(s.status))
+                          ? 'Paid plan'
+                          : 'Not paid yet'}
                       </p>
                     </div>
                     <div className="flex gap-2">

@@ -1,69 +1,74 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '../../../lib/supabase/server';
+import { createAdminClient, createClient } from '../../../lib/supabase/server';
+import { approvalLink, getPaypalSettings, paypal, paypalKeysSet } from '../../../lib/paypal';
+import { SITE_NAME } from '../../../lib/site';
 
-// Creates a Lemon Squeezy checkout for a listing subscription
+// Starts a monthly PayPal subscription for a listing
 export async function POST(request) {
   const supabase = await createClient();
   const {
     data: { user }
   } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+  if (!user) return NextResponse.json({ error: 'Please sign in first.' }, { status: 401 });
 
-  const { listingId, plan } = await request.json();
+  const body = await request.json().catch(() => ({}));
+  const plan = body.plan === 'featured' ? 'featured' : 'standard';
 
-  // Verify the listing belongs to this user
   const { data: listing } = await supabase
     .from('listings')
-    .select('id, name, owner_id')
-    .eq('id', listingId)
-    .single();
+    .select('id, owner_id')
+    .eq('id', body.listingId)
+    .maybeSingle();
   if (!listing || listing.owner_id !== user.id) {
     return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
   }
 
-  const variantId =
-    plan === 'featured'
-      ? process.env.LEMONSQUEEZY_VARIANT_FEATURED
-      : process.env.LEMONSQUEEZY_VARIANT_STANDARD;
+  const notOpen = NextResponse.json(
+    { error: 'Payments are not open yet. Please contact us to list your business.' },
+    { status: 503 }
+  );
+  if (!paypalKeysSet()) return notOpen;
 
-  const res = await fetch('https://api.lemonsqueezy.com/v1/checkouts', {
-    method: 'POST',
-    headers: {
-      Accept: 'application/vnd.api+json',
-      'Content-Type': 'application/vnd.api+json',
-      Authorization: `Bearer ${process.env.LEMONSQUEEZY_API_KEY}`
-    },
-    body: JSON.stringify({
-      data: {
-        type: 'checkouts',
-        attributes: {
-          checkout_data: {
-            email: user.email,
-            custom: {
-              user_id: String(user.id),
-              listing_id: String(listing.id),
-              plan: plan === 'featured' ? 'featured' : 'standard'
-            }
-          },
-          product_options: {
-            redirect_url: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard?subscribed=1`
-          }
-        },
-        relationships: {
-          store: {
-            data: { type: 'stores', id: String(process.env.LEMONSQUEEZY_STORE_ID) }
-          },
-          variant: { data: { type: 'variants', id: String(variantId) } }
-        }
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
+  try {
+    const db = createAdminClient();
+    const { data: active } = await db
+      .from('subscriptions')
+      .select('id')
+      .eq('listing_id', listing.id)
+      .eq('status', 'active');
+    if (active?.length) {
+      return NextResponse.json({ error: 'This listing already has an active plan.' }, { status: 409 });
+    }
+
+    const planId = (await getPaypalSettings()).plans?.[plan];
+    if (!planId) return notOpen;
+
+    const sub = await paypal('POST', '/v1/billing/subscriptions', {
+      plan_id: planId,
+      custom_id: listing.id,
+      application_context: {
+        brand_name: SITE_NAME,
+        shipping_preference: 'NO_SHIPPING',
+        user_action: 'SUBSCRIBE_NOW',
+        return_url: `${origin}/api/paypal/return`,
+        cancel_url: `${origin}/dashboard/subscribe/${listing.id}?plan=${plan}`
       }
-    })
-  });
-
-  const json = await res.json();
-  if (!res.ok) {
-    const message = json?.errors?.[0]?.detail || 'Could not create checkout';
-    return NextResponse.json({ error: message }, { status: 500 });
+    });
+    const { error } = await db.from('subscriptions').insert({
+      user_id: user.id,
+      listing_id: listing.id,
+      paypal_subscription_id: sub.id,
+      plan,
+      status: 'incomplete'
+    });
+    if (error) throw new Error(error.message);
+    return NextResponse.json({ url: approvalLink(sub) });
+  } catch (e) {
+    console.error('Plan checkout failed:', e.message);
+    return NextResponse.json(
+      { error: 'We could not start the payment. Please try again, or contact us.' },
+      { status: 502 }
+    );
   }
-
-  return NextResponse.json({ url: json.data.attributes.url });
 }
