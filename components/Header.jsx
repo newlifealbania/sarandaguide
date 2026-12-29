@@ -6,6 +6,8 @@ const phoneLinks = [
   ['/blog', 'Travel guide'],
   ['/trip-planner', 'Free trip planner'],
   ['/moving-to-saranda', 'Moving to Saranda'],
+  ['/which-beach', 'Beach quiz'],
+  ['/cost-of-living-in-saranda', 'Cost of living'],
   ['/itineraries', 'Itineraries'],
   ['/listings', 'Explore places'],
   ['/map', 'Map'],

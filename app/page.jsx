@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import TodayStrip from '../components/TodayStrip';
 import { createClient } from '../lib/supabase/server';
 import ListingCard from '../components/ListingCard';
 import SearchBar from '../components/SearchBar';
@@ -55,6 +57,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Suspense fallback={null}>
+        <TodayStrip />
+      </Suspense>
+
       {/* Guides, the most useful thing on the site for visitors */}
       {articles.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-16">
@@ -67,6 +73,30 @@ export default async function HomePage() {
           <GuideCards guides={articles} />
         </section>
       )}
+
+      {/* Quick tools */}
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 pt-16 md:grid-cols-2">
+        <Link
+          href="/which-beach"
+          className="group flex min-h-56 flex-col justify-end rounded-3xl bg-sea-800 bg-cover bg-center p-8 text-white"
+          style={{ backgroundImage: "linear-gradient(to top, rgb(14 49 64 / .9), rgb(14 49 64 / .25)), url('/images/cards/beach.jpg')" }}
+        >
+          <h2 className="font-display text-2xl font-semibold">Which beach is right for you?</h2>
+          <p className="mt-2 text-sea-100">
+            Answer three questions. <span className="font-semibold text-white underline">Take the quiz</span>
+          </p>
+        </Link>
+        <Link
+          href="/cost-of-living-in-saranda"
+          className="group flex min-h-56 flex-col justify-end rounded-3xl bg-sea-800 bg-cover bg-center p-8 text-white"
+          style={{ backgroundImage: "linear-gradient(to top, rgb(14 49 64 / .9), rgb(14 49 64 / .25)), url('/images/cards/coast-hotels.jpg')" }}
+        >
+          <h2 className="font-display text-2xl font-semibold">What would it cost to live here?</h2>
+          <p className="mt-2 text-sea-100">
+            Rent, food and bills. <span className="font-semibold text-white underline">Work out your budget</span>
+          </p>
+        </Link>
+      </section>
 
       {/* Categories */}
       <section className="mx-auto max-w-6xl px-4 py-16">

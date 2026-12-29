@@ -76,6 +76,10 @@ export default async function MovingGuidePage({ searchParams }) {
             pages to confirm them. It is general information, not legal, tax or medical advice.
           </p>
           <p className="mt-3 text-slate-600">
+            Want a quick budget first? Try the free{' '}
+            <Link href="/cost-of-living-in-saranda" className="text-sea-700 underline">cost of living calculator</Link>.
+          </p>
+          <p className="mt-3 text-slate-600">
             Only visiting? The{' '}
             <Link href="/trip-planner" className="text-sea-700 underline">trip planner</Link> is free.
           </p>
