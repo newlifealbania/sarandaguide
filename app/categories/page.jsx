@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { categoryPhoto } from '../../lib/photos';
 import { createClient } from '../../lib/supabase/server';
 
 export const metadata = { title: 'Places in Saranda by Category',
@@ -15,10 +16,10 @@ export default async function CategoriesPage() {
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {(categories || []).map((cat) => (
           <Link key={cat.id} href={`/category/${cat.slug}`} className="card group block overflow-hidden">
-            {cat.image_url && (
+            {categoryPhoto(cat) && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={cat.image_url}
+                src={categoryPhoto(cat)}
                 alt={cat.name}
                 loading="lazy"
                 className="h-40 w-full object-cover transition duration-300 group-hover:scale-105"

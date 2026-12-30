@@ -1,3 +1,4 @@
+import { categoryPhoto } from '../lib/photos';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import TodayStrip from '../components/TodayStrip';
@@ -108,10 +109,10 @@ export default async function HomePage() {
               href={`/category/${cat.slug}`}
               className="card group relative block h-40 overflow-hidden"
             >
-              {cat.image_url ? (
+              {categoryPhoto(cat) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={cat.image_url.replace('w=800', 'w=600').replace(/^\/images\/([a-z-]+\.jpg)$/, '/images/cards/$1')}
+                  src={categoryPhoto(cat)}
                   alt={cat.name}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"

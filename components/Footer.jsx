@@ -42,6 +42,7 @@ export default function Footer() {
             <li><Link href="/contact" className="hover:text-white">Contact us</Link></li>
             <li><Link href="/privacy" className="hover:text-white">Privacy policy</Link></li>
             <li><Link href="/disclaimer" className="hover:text-white">Disclaimer</Link></li>
+            <li><Link href="/photo-credits" className="hover:text-white">Photo credits</Link></li>
           </ul>
         </div>
       </div>

@@ -17,7 +17,7 @@ export default async function sitemap() {
   const staticPages = [
     '', '/listings', '/categories', '/blog', '/trip-planner', '/moving-to-saranda', '/which-beach', '/cost-of-living-in-saranda', '/pricing', '/map',
     '/itineraries', '/itineraries/3-days-in-saranda', '/itineraries/7-days-in-saranda',
-    '/contact', '/privacy', '/disclaimer'
+    '/contact', '/privacy', '/disclaimer', '/photo-credits'
   ].map((path) => ({ url: `${base}${path}`, changeFrequency: 'weekly', priority: path === '' ? 1 : 0.7 }));
 
   return [
